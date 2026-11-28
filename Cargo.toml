@@ -1,0 +1,31 @@
+[package]
+name = "drakon"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.85"
+description = "An autonomous, extensible coding agent for your terminal"
+license = "GPL-3.0-only"
+repository = "https://github.com/drakoncli/drakoncli"
+readme = "README.md"
+
+[[bin]]
+name = "drakon"
+path = "src/main.rs"
+
+[dependencies]
+anyhow = "1"
+clap = { version = "4", features = ["derive", "env"] }
+directories = "6"
+serde = { version = "1", features = ["derive"] }
+tokio = { version = "1", features = ["macros", "rt-multi-thread", "signal"] }
+toml = "0.9"
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter", "fmt"] }
+
+[dev-dependencies]
+tempfile = "3"
+
+[profile.release]
+lto = "thin"
+codegen-units = 1
+strip = true
