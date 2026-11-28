@@ -1,0 +1,14 @@
+# DRAKON configuration
+# Copy this file to the path printed by `drakon config path`.
+
+[general]
+provider = "auto"
+approval_mode = "on-request"
+
+[agent]
+max_steps = 80
+max_parallel_agents = 3
+
+[ui]
+theme = "dark"
+show_timestamps = true
