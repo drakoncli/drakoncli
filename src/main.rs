@@ -4,6 +4,8 @@ mod config;
 mod error;
 mod llm;
 mod paths;
+mod security;
+mod tools;
 
 use anyhow::Result;
 use clap::Parser;

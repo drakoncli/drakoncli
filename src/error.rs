@@ -93,9 +93,12 @@ pub enum ToolError {
 }
 
 impl ToolError {
-    /// Whether the failure is the model's fault (bad input) rather than the
-    /// environment's. Bad input is reported to the model as a tool result so it
-    /// can correct itself; environment failures bubble up as real errors.
+    /// Whether the failure is something the model can act on (bad input, denied
+    /// permission, expired timeout) rather than a fault in the runtime.
+    ///
+    /// Correctable failures become tool results so the agent can adapt — try a
+    /// different path, pick a cheaper command, shorten a search. Cancellation is
+    /// deliberately *not* correctable: it means the task itself is over.
     pub fn is_model_correctable(&self) -> bool {
         matches!(
             self,
@@ -103,6 +106,8 @@ impl ToolError {
                 | ToolError::InvalidArguments { .. }
                 | ToolError::PathEscape { .. }
                 | ToolError::NotFound(_)
+                | ToolError::Denied(_)
+                | ToolError::Timeout { .. }
         )
     }
 }
