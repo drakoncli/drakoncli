@@ -105,3 +105,29 @@ pub trait Provider: Send + Sync + std::fmt::Debug {
     /// Whether this provider can currently be reached with credentials.
     fn has_credentials(&self) -> bool;
 }
+
+/// Blanket implementation so `Arc<dyn Provider>` can be stored in registries
+/// and used interchangeably with concrete providers.
+impl<T: Provider + ?Sized> Provider for std::sync::Arc<T> {
+    fn name(&self) -> &str {
+        (**self).name()
+    }
+    fn kind(&self) -> &str {
+        (**self).kind()
+    }
+    fn capabilities(&self) -> Capabilities {
+        (**self).capabilities()
+    }
+    fn stream<'a>(
+        &'a self,
+        request: TurnRequest<'a>,
+    ) -> BoxStream<'a, Result<StreamEvent, GatewayError>> {
+        (**self).stream(request)
+    }
+    fn known_models(&self) -> Vec<String> {
+        (**self).known_models()
+    }
+    fn has_credentials(&self) -> bool {
+        (**self).has_credentials()
+    }
+}

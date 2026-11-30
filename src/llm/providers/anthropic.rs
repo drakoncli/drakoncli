@@ -473,7 +473,7 @@ impl Provider for AnthropicProvider {
                 yield StreamEvent::ToolCall(call.clone());
             }
 
-            let stop_reason = stop_reason.or_else(|| {
+            let stop_reason = stop_reason.or({
                 if !calls.is_empty() {
                     Some(StopReason::ToolUse)
                 } else if !text.is_empty() {

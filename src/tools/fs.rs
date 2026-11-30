@@ -163,7 +163,7 @@ impl Tool for ReadFile {
 /// non-printable characters in the first 8 KiB.
 pub fn is_likely_text(bytes: &[u8]) -> bool {
     let sample = &bytes[..bytes.len().min(8192)];
-    if sample.iter().any(|byte| *byte == 0) {
+    if sample.contains(&0) {
         return false;
     }
     let control = sample
@@ -214,10 +214,7 @@ impl Tool for WriteFile {
         let path = required_str(&args, self.name(), "path")?;
         let content = required_str(&args, self.name(), "content")?;
 
-        let resolved = ctx
-            .resolve_write(&path)
-            .await
-            .map_err(|reason| ToolError::Denied(reason))?;
+        let resolved = ctx.resolve_write(&path).await.map_err(ToolError::Denied)?;
 
         let before = if resolved.exists {
             fs::read_to_string(&resolved.absolute).ok()
@@ -307,10 +304,7 @@ impl Tool for EditFile {
             ));
         }
 
-        let resolved = ctx
-            .resolve_write(&path)
-            .await
-            .map_err(|reason| ToolError::Denied(reason))?;
+        let resolved = ctx.resolve_write(&path).await.map_err(ToolError::Denied)?;
 
         if !resolved.exists {
             return Err(ToolError::NotFound(resolved.absolute));
@@ -521,10 +515,7 @@ impl Tool for CreateDirectory {
     async fn execute(&self, ctx: &ToolContext, args: Value) -> Result<ToolOutput, ToolError> {
         let path = required_str(&args, self.name(), "path")?;
         // Permission-check the final directory path as a write.
-        let resolved = ctx
-            .resolve_write(&path)
-            .await
-            .map_err(|reason| ToolError::Denied(reason))?;
+        let resolved = ctx.resolve_write(&path).await.map_err(ToolError::Denied)?;
 
         if resolved.exists && resolved.is_dir {
             return Ok(ToolOutput::text(format!(
@@ -583,14 +574,8 @@ impl Tool for MovePath {
         let from = required_str(&args, self.name(), "from")?;
         let to = required_str(&args, self.name(), "to")?;
 
-        let source = ctx
-            .resolve_write(&from)
-            .await
-            .map_err(|reason| ToolError::Denied(reason))?;
-        let destination = ctx
-            .resolve_write(&to)
-            .await
-            .map_err(|reason| ToolError::Denied(reason))?;
+        let source = ctx.resolve_write(&from).await.map_err(ToolError::Denied)?;
+        let destination = ctx.resolve_write(&to).await.map_err(ToolError::Denied)?;
 
         if !source.exists {
             return Err(ToolError::NotFound(source.absolute));

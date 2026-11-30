@@ -510,8 +510,35 @@ impl Settings {
         })
     }
 
+    /// Persist the current configuration back to `config_file`, if one is set.
+    ///
+    /// Returns `Ok(true)` if written, or `Ok(false)` when running from defaults
+    /// without a backing file.
+    pub fn save(&self) -> Result<bool> {
+        let Some(path) = &self.config_file else {
+            return Ok(false);
+        };
+        if let Some(parent) = path.parent() {
+            fs::create_dir_all(parent)
+                .with_context(|| format!("failed to create {}", parent.display()))?;
+        }
+        let contents = self.config.to_toml()?;
+        fs::write(path, contents).with_context(|| format!("failed to write {}", path.display()))?;
+        Ok(true)
+    }
+
     pub fn providers(&self) -> &BTreeMap<String, ProviderConfig> {
         &self.config.providers
+    }
+
+    /// Build settings with defaults rooted at `workspace`, for sub-agents and
+    /// tests that do not need a config file.
+    pub fn from_workspace(workspace: &Path) -> Self {
+        Self {
+            config: Config::default(),
+            workspace: workspace.to_path_buf(),
+            config_file: None,
+        }
     }
 
     /// Resolve which provider/model pair to use.

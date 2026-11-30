@@ -357,7 +357,7 @@ impl Provider for GeminiProvider {
                 yield StreamEvent::ToolCall(call.clone());
             }
 
-            let stop_reason = stop_reason.or_else(|| {
+            let stop_reason = stop_reason.or({
                 if !tool_calls.is_empty() {
                     Some(StopReason::ToolUse)
                 } else if !text.is_empty() {

@@ -43,10 +43,7 @@ impl SseDecoder {
         let mut events = Vec::new();
 
         // Find event terminators: a blank line ("\n\n" or "\r\n\r\n").
-        loop {
-            let Some(end) = find_event_boundary(&self.buffer) else {
-                break;
-            };
+        while let Some(end) = find_event_boundary(&self.buffer) {
             let raw: Vec<u8> = self.buffer.drain(..end).collect();
             let text = String::from_utf8_lossy(&raw);
             let mut data_lines: Vec<&str> = Vec::new();

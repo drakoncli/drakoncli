@@ -23,7 +23,12 @@ pub enum ToolEvent {
 }
 
 /// Everything a tool needs to run safely.
-#[derive(Debug)]
+///
+/// Cheap to clone: the permission engine is shared through an `Arc`, and the
+/// cancellation token and limits are themselves clones. Sub-agents each get
+/// their own copy so they can be configured (timeout, event sink) independently
+/// while sharing one workspace policy.
+#[derive(Debug, Clone)]
 pub struct ToolContext {
     pub workspace: PathBuf,
     pub permissions: Arc<PermissionEngine>,
@@ -160,7 +165,7 @@ mod tests {
 
     #[tokio::test]
     async fn bounded_run_respects_cancellation() {
-        let (mut ctx, _dir) = context(30);
+        let (ctx, _dir) = context(30);
         ctx.cancel.cancel();
         let result = ctx.run_bounded("slow", async { 1u32 }).await;
         assert!(matches!(

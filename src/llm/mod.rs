@@ -13,7 +13,7 @@ pub mod registry;
 pub mod retry;
 pub mod types;
 
-pub use client::{Provider, StreamEvent};
+pub use client::{Provider, StreamEvent, TurnRequest};
 pub use error::GatewayError;
 pub use gateway::{Gateway, GatewayEvent};
 pub use registry::{Registry, Target};

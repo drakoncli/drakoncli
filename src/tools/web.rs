@@ -126,7 +126,7 @@ impl Tool for FetchUrl {
             header.push_str(&format!(" [truncated at {cap} bytes]"));
         }
 
-        let output = format!("{header}\n\n{}", truncate_output(&body.trim(), cap));
+        let output = format!("{header}\n\n{}", truncate_output(body.trim(), cap));
         Ok(ToolOutput::text(output).with_kind(OutputKind::Text))
     }
 }
@@ -160,7 +160,7 @@ pub fn html_to_text(html: &str) -> String {
             if let Some(end) = skip_until {
                 // Consume until the matching close tag.
                 let mut window = String::new();
-                while let Some(next) = chars.next() {
+                for next in chars.by_ref() {
                     window.push(next);
                     if window.ends_with(end) {
                         break;

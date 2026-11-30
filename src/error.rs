@@ -121,8 +121,23 @@ pub enum MemoryError {
     #[error("memory query failed: {0}")]
     Query(String),
 
+    #[error("invalid memory input: {0}")]
+    InvalidInput(String),
+
     #[error("memory schema version {found} is newer than supported version {supported}")]
     SchemaTooNew { found: i64, supported: i64 },
+}
+
+impl From<rusqlite::Error> for MemoryError {
+    fn from(error: rusqlite::Error) -> Self {
+        MemoryError::Query(error.to_string())
+    }
+}
+
+impl From<rusqlite::Error> for Error {
+    fn from(error: rusqlite::Error) -> Self {
+        Error::Memory(error.into())
+    }
 }
 
 /// Top-level application error.

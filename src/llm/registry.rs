@@ -8,7 +8,7 @@
 //! providers mid-turn would corrupt the conversation, so the error is surfaced
 //! instead. This keeps behaviour predictable and avoids duplicated side effects.
 
-use std::collections::BTreeMap;
+use std::{collections::BTreeMap, sync::Arc};
 
 use crate::{
     config::{Config, ProviderConfig, ProviderKind},
@@ -73,6 +73,23 @@ impl Registry {
 
     pub fn get(&self, name: &str) -> Option<&dyn Provider> {
         self.providers.get(name).map(Box::as_ref)
+    }
+
+    /// Build a registry from pre-constructed providers, keyed by their names.
+    ///
+    /// Used by tests and by extension points that register providers outside
+    /// the configuration file (for example an MCP bridge).
+    pub fn from_providers(providers: Vec<Arc<dyn Provider>>) -> Self {
+        let mut map: BTreeMap<String, Box<dyn Provider>> = BTreeMap::new();
+        for provider in providers {
+            map.insert(provider.name().to_string(), Box::new(provider));
+        }
+        let mut fallback_order: Vec<String> = map.keys().cloned().collect();
+        fallback_order.sort();
+        Self {
+            providers: map,
+            fallback_order,
+        }
     }
 
     pub fn names(&self) -> Vec<&str> {

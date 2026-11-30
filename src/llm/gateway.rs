@@ -173,7 +173,7 @@ impl Gateway {
                 );
             }
 
-            yield GatewayEvent::Failed(last_error.unwrap_or_else(|| ProviderError::NotConfigured));
+            yield GatewayEvent::Failed(last_error.unwrap_or(ProviderError::NotConfigured));
         })
     }
 

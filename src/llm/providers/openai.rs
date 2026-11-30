@@ -424,7 +424,7 @@ impl Provider for OpenAiProvider {
             }
 
             // Some servers omit finish_reason on the final chunk.
-            let stop_reason = stop_reason.or_else(|| {
+            let stop_reason = stop_reason.or({
                 if !calls.is_empty() {
                     Some(StopReason::ToolUse)
                 } else if finished || !text.is_empty() {

@@ -44,6 +44,9 @@ pub enum Command {
     /// Create the user configuration file
     Init,
 
+    /// Interactively configure and select a model provider
+    Configure,
+
     /// Run basic environment checks
     Doctor,
 
