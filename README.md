@@ -19,7 +19,7 @@ DRAKON is being built as a model-agnostic, adaptive coding agent with dynamic mu
 ## Requirements
 
 - Rust stable toolchain
-- A supported model provider/API key (provider integration is planned, not implemented yet)
+- A supported model provider, or a local Ollama installation
 
 ## Build
 
@@ -29,12 +29,34 @@ cargo run -- --help
 cargo test
 ```
 
+## Configure a provider
+
+Run the interactive setup from a terminal:
+
+```sh
+drakon configure
+```
+
+Choose a configured provider, then review or change its API base URL, default
+model, and API-key environment variable. The selected provider and model are
+saved to the user configuration and become active. For example, after choosing
+OpenAI, set the credential in your shell:
+
+```sh
+export OPENAI_API_KEY=...
+```
+
+The API key itself is never requested or written to the configuration file.
+Ollama does not require an API key. Use `drakon providers` to check provider
+configuration and credential availability.
+
 ## Current commands
 
 ```sh
 drakon --help
 drakon doctor
 drakon init
+drakon configure
 drakon config path
 ```
 
