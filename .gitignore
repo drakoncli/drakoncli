@@ -1,0 +1,7 @@
+/target
+.env
+.env.*
+!.env.example
+.drakon/
+*.log
+.DS_Store

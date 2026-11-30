@@ -1,0 +1,52 @@
+[package]
+name = "drakon"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.85"
+description = "An autonomous, extensible coding agent for your terminal"
+license = "GPL-3.0-only"
+repository = "https://github.com/drakoncli/drakoncli"
+readme = "README.md"
+
+[[bin]]
+name = "drakon"
+path = "src/main.rs"
+
+[dependencies]
+anyhow = "1"
+async-stream = "0.3"
+async-trait = "0.1"
+base64 = "0.22"
+bytes = "1"
+clap = { version = "4", features = ["derive", "env"] }
+crossterm = "0.28"
+directories = "6"
+futures-util = "0.3"
+globset = "0.4"
+ignore = "0.4"
+pulldown-cmark = "0.12"
+ratatui = "0.29"
+regex = "1"
+reqwest = { version = "0.12", features = ["json", "stream", "rustls-tls"] }
+rusqlite = { version = "0.32", features = ["bundled"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+similar = "2"
+tempfile = "3"
+thiserror = "2"
+tokio = { version = "1", features = ["fs", "io-util", "macros", "process", "rt-multi-thread", "signal", "sync", "time"] }
+tokio-util = { version = "0.7", features = ["rt"] }
+toml = "0.9"
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter", "fmt"] }
+unicode-width = "0.2"
+uuid = { version = "1", features = ["v4"] }
+which = "7"
+
+[dev-dependencies]
+tempfile = "3"
+
+[profile.release]
+lto = "thin"
+codegen-units = 1
+strip = true
